@@ -25,8 +25,8 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.NoSuchElementException;
 import java.util.Properties;
-import java.util.StringTokenizer;
 
 import javax.sql.DataSource;
 
@@ -246,7 +246,13 @@ public class XmlParserState {
    * @return the first token
    */
   public String getFirstToken(String s) {
-    return new StringTokenizer(s, ", ", false).nextToken();
+    String[] tokens = s.split("[, ]+");
+    for (String token : tokens) {
+      if (!token.isEmpty()) {
+        return token;
+      }
+    }
+    throw new NoSuchElementException();
   }
 
   /**
@@ -259,10 +265,19 @@ public class XmlParserState {
    */
   public String[] getAllButFirstToken(String s) {
     List strings = new ArrayList<>();
-    StringTokenizer parser = new StringTokenizer(s, ", ", false);
-    parser.nextToken();
-    while (parser.hasMoreTokens()) {
-      strings.add(parser.nextToken());
+    String[] tokens = s.split("[, ]+");
+    boolean firstToken = true;
+    for (String token : tokens) {
+      if (!token.isEmpty()) {
+        if (firstToken) {
+          firstToken = false;
+        } else {
+          strings.add(token);
+        }
+      }
+    }
+    if (firstToken) {
+      throw new NoSuchElementException();
     }
     return (String[]) strings.toArray(new String[strings.size()]);
   }

@@ -28,7 +28,6 @@ import com.ibatis.sqlmap.engine.type.TypeHandlerFactory;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.StringTokenizer;
 
 /**
  * The Class InlineParameterMapParser.
@@ -75,13 +74,17 @@ public class InlineParameterMapParser {
 
     List mappingList = new ArrayList<>();
 
-    StringTokenizer parser = new StringTokenizer(sqlStatement, PARAMETER_TOKEN, true);
+    String[] tokens = sqlStatement.split("(?<=#)|(?=#)");
+    int tokenIndex = 0;
     StringBuilder newSqlBuffer = new StringBuilder();
 
     String token = null;
     String lastToken = null;
-    while (parser.hasMoreTokens()) {
-      token = parser.nextToken();
+    while (tokenIndex < tokens.length) {
+      token = tokens[tokenIndex++];
+      if (token.isEmpty()) {
+        continue;
+      }
       if (PARAMETER_TOKEN.equals(lastToken)) {
         if (PARAMETER_TOKEN.equals(token)) {
           newSqlBuffer.append(PARAMETER_TOKEN);
@@ -95,9 +98,9 @@ public class InlineParameterMapParser {
 
           mappingList.add(mapping);
           newSqlBuffer.append("?");
-          boolean hasMoreTokens = parser.hasMoreTokens();
+          boolean hasMoreTokens = tokenIndex < tokens.length;
           if (hasMoreTokens) {
-            token = parser.nextToken();
+            token = tokens[tokenIndex++];
           }
           if (!hasMoreTokens || !PARAMETER_TOKEN.equals(token)) {
             throw new SqlMapException(
@@ -140,15 +143,19 @@ public class InlineParameterMapParser {
 
     // #propertyName,javaType=string,jdbcType=VARCHAR,mode=IN,nullValue=N/A,handler=string,numericScale=2#
 
-    StringTokenizer paramParser = new StringTokenizer(token, "=,", false);
-    mapping.setPropertyName(paramParser.nextToken());
+    String[] tokens = token.split("[=,]+");
+    int tokenIndex = 0;
+    while (tokenIndex < tokens.length && tokens[tokenIndex].isEmpty()) {
+      tokenIndex++;
+    }
+    mapping.setPropertyName(tokens[tokenIndex++]);
 
-    while (paramParser.hasMoreTokens()) {
-      String field = paramParser.nextToken();
-      if (!paramParser.hasMoreTokens()) {
+    while (tokenIndex < tokens.length) {
+      String field = tokens[tokenIndex++];
+      if (tokenIndex >= tokens.length) {
         throw new SqlMapException("Incorrect inline parameter map format (missmatched name=value pairs): " + token);
       }
-      String value = paramParser.nextToken();
+      String value = tokens[tokenIndex++];
       if (field == null) {
         throw new SqlMapException("Unrecognized parameter mapping field: '" + field + "' in " + token);
       }
@@ -238,12 +245,11 @@ public class InlineParameterMapParser {
       mapping.setTypeHandler(handler);
       return mapping;
     }
-    StringTokenizer paramParser = new StringTokenizer(token, PARAM_DELIM, true);
-    int n1 = paramParser.countTokens();
+    String[] tokens = token.split("(?<=:)|(?=:)");
+    int n1 = tokens.length;
     if (n1 == 3) {
-      String name = paramParser.nextToken();
-      paramParser.nextToken(); // ignore ":"
-      String type = paramParser.nextToken();
+      String name = tokens[0];
+      String type = tokens[2];
       mapping.setPropertyName(name);
       mapping.setJdbcTypeName(type);
       TypeHandler handler;
@@ -257,13 +263,11 @@ public class InlineParameterMapParser {
       if (n1 < 5) {
         throw new SqlMapException("Incorrect inline parameter map format: " + token);
       }
-      String name = paramParser.nextToken();
-      paramParser.nextToken(); // ignore ":"
-      String type = paramParser.nextToken();
-      paramParser.nextToken(); // ignore ":"
-      StringBuilder nullValue = new StringBuilder().append(paramParser.nextToken());
-      while (paramParser.hasMoreTokens()) {
-        nullValue.append(paramParser.nextToken());
+      String name = tokens[0];
+      String type = tokens[2];
+      StringBuilder nullValue = new StringBuilder().append(tokens[4]);
+      for (int i = 5; i < tokens.length; i++) {
+        nullValue.append(tokens[i]);
       }
       mapping.setPropertyName(name);
       mapping.setJdbcTypeName(type);

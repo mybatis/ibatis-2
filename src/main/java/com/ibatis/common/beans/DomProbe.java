@@ -23,7 +23,6 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Iterator;
 import java.util.List;
-import java.util.StringTokenizer;
 
 import org.w3c.dom.CharacterData;
 import org.w3c.dom.Document;
@@ -270,9 +269,10 @@ public class DomProbe extends BaseProbe {
   private Element findNestedNodeByName(Element element, String name, boolean create) {
     Element child = element;
 
-    StringTokenizer parser = new StringTokenizer(name, ".", false);
-    while (parser.hasMoreTokens()) {
-      String childName = parser.nextToken();
+    for (String childName : name.split("\\.+")) {
+      if (childName.isEmpty()) {
+        continue;
+      }
       if (childName.indexOf('[') > -1) {
         String propName = childName.substring(0, childName.indexOf('['));
         int i = Integer.parseInt(childName.substring(childName.indexOf('[') + 1, childName.indexOf(']')));

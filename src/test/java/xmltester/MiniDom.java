@@ -15,7 +15,7 @@
  */
 package xmltester;
 
-import java.util.StringTokenizer;
+import java.util.NoSuchElementException;
 
 public class MiniDom {
 
@@ -48,18 +48,19 @@ public class MiniDom {
   }
 
   public String getAttribute(final String name) {
-    final StringTokenizer parser = new StringTokenizer(name, ".");
+    final String[] tokens = splitTokens(name);
+    int tokenIndex = 0;
     MiniElement element = this.rootElement;
     String token = name;
-    while (parser.countTokens() > 1) {
-      token = parser.nextToken();
+    while (tokens.length - tokenIndex > 1) {
+      token = tokens[tokenIndex++];
       final MiniElement child = element.getElement(token);
       if (child == null) {
         return null;
       }
       element = child;
     }
-    token = parser.nextToken();
+    token = nextToken(tokens, tokenIndex);
     final MiniAttribute attribute = element.getAttribute(token);
     if (attribute == null) {
       return null;
@@ -68,11 +69,12 @@ public class MiniDom {
   }
 
   public void setAttribute(final String name, final String value) {
-    final StringTokenizer parser = new StringTokenizer(name, ".");
+    final String[] tokens = splitTokens(name);
+    int tokenIndex = 0;
     MiniElement element = this.rootElement;
     String token = name;
-    while (parser.countTokens() > 1) {
-      token = parser.nextToken();
+    while (tokens.length - tokenIndex > 1) {
+      token = tokens[tokenIndex++];
       MiniElement child = element.getElement(token);
       if (child == null) {
         child = new MiniElement(token);
@@ -80,7 +82,7 @@ public class MiniDom {
       }
       element = child;
     }
-    token = parser.nextToken();
+    token = nextToken(tokens, tokenIndex);
     MiniAttribute attribute = element.getAttribute(token);
     if (attribute == null) {
       attribute = new MiniAttribute(token, value);
@@ -91,11 +93,12 @@ public class MiniDom {
   }
 
   public String getValue(final String name) {
-    final StringTokenizer parser = new StringTokenizer(name, ".");
+    final String[] tokens = splitTokens(name);
+    int tokenIndex = 0;
     MiniElement element = this.rootElement;
     String token = name;
-    while (parser.countTokens() > 0) {
-      token = parser.nextToken();
+    while (tokenIndex < tokens.length) {
+      token = tokens[tokenIndex++];
       final MiniElement child = element.getElement(token);
       if (child == null) {
         return null;
@@ -106,11 +109,12 @@ public class MiniDom {
   }
 
   public void setValue(final String name, final String value) {
-    final StringTokenizer parser = new StringTokenizer(name, ".");
+    final String[] tokens = splitTokens(name);
+    int tokenIndex = 0;
     MiniElement element = this.rootElement;
     String token = name;
-    while (parser.countTokens() > 0) {
-      token = parser.nextToken();
+    while (tokenIndex < tokens.length) {
+      token = tokens[tokenIndex++];
       MiniElement child = element.getElement(token);
       if (child == null) {
         child = new MiniElement(token);
@@ -119,6 +123,26 @@ public class MiniDom {
       element = child;
     }
     element.setBodyContent(value);
+  }
+
+  private String[] splitTokens(final String name) {
+    final String[] parts = name.split("\\.+");
+    int tokenCount = 0;
+    for (final String part : parts) {
+      if (!part.isEmpty()) {
+        parts[tokenCount++] = part;
+      }
+    }
+    final String[] tokens = new String[tokenCount];
+    System.arraycopy(parts, 0, tokens, 0, tokenCount);
+    return tokens;
+  }
+
+  private String nextToken(final String[] tokens, final int tokenIndex) {
+    if (tokenIndex >= tokens.length) {
+      throw new NoSuchElementException();
+    }
+    return tokens[tokenIndex];
   }
 
   @Override
