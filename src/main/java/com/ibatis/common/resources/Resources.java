@@ -23,6 +23,9 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.Reader;
 import java.lang.reflect.InvocationTargetException;
+import java.net.MalformedURLException;
+import java.net.URI;
+import java.net.URISyntaxException;
 import java.net.URL;
 import java.net.URLConnection;
 import java.nio.charset.Charset;
@@ -283,7 +286,14 @@ public class Resources extends Object {
    *           If the resource cannot be found or read
    */
   public static InputStream getUrlAsStream(String urlString) throws IOException {
-    URL url = new URL(urlString);
+    URL url;
+    try {
+      url = new URI(urlString).toURL();
+    } catch (URISyntaxException e) {
+      MalformedURLException malformedURLException = new MalformedURLException(e.getMessage());
+      malformedURLException.initCause(e);
+      throw malformedURLException;
+    }
     URLConnection conn = url.openConnection();
     return conn.getInputStream();
   }

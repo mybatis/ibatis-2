@@ -42,7 +42,6 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.StringTokenizer;
 
 import javax.xml.parsers.DocumentBuilderFactory;
 import javax.xml.parsers.ParserConfigurationException;
@@ -748,10 +747,17 @@ public class ResultMap {
     TypeHandler stringTypeHandler = typeHandlerFactory.getTypeHandler(String.class);
     if (complexName.indexOf('=') > -1) {
       // old 1.x style multiple params
-      StringTokenizer parser = new StringTokenizer(complexName, "{}=, ", false);
-      while (parser.hasMoreTokens()) {
-        String propName = parser.nextToken();
-        String colName = parser.nextToken();
+      String[] tokens = complexName.split("[{}=, ]+");
+      for (int i = 0; i < tokens.length;) {
+        if (tokens[i].isEmpty()) {
+          i++;
+          continue;
+        }
+        String propName = tokens[i++];
+        while (i < tokens.length && tokens[i].isEmpty()) {
+          i++;
+        }
+        String colName = tokens[i++];
         Object propValue = stringTypeHandler.getResult(rs, colName);
         probe.setObject(doc, propName, propValue.toString());
       }
@@ -798,10 +804,17 @@ public class ResultMap {
     String complexName = mapping.getColumnName();
 
     if (complexName.indexOf('=') > -1 || complexName.indexOf(',') > -1) {
-      StringTokenizer parser = new StringTokenizer(complexName, "{}=, ", false);
-      while (parser.hasMoreTokens()) {
-        String propName = parser.nextToken();
-        String colName = parser.nextToken();
+      String[] tokens = complexName.split("[{}=, ]+");
+      for (int i = 0; i < tokens.length;) {
+        if (tokens[i].isEmpty()) {
+          i++;
+          continue;
+        }
+        String propName = tokens[i++];
+        while (i < tokens.length && tokens[i].isEmpty()) {
+          i++;
+        }
+        String colName = tokens[i++];
         Class propType = PROBE.getPropertyTypeForSetter(parameterObject, propName);
         TypeHandler propTypeHandler = typeHandlerFactory.getTypeHandler(propType);
         Object propValue = propTypeHandler.getResult(rs, colName);

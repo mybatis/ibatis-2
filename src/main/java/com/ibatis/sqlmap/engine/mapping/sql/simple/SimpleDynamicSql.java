@@ -24,7 +24,7 @@ import com.ibatis.sqlmap.engine.mapping.result.ResultMap;
 import com.ibatis.sqlmap.engine.mapping.sql.Sql;
 import com.ibatis.sqlmap.engine.scope.StatementScope;
 
-import java.util.StringTokenizer;
+import java.util.NoSuchElementException;
 
 /**
  * The Class SimpleDynamicSql.
@@ -98,13 +98,20 @@ public class SimpleDynamicSql implements Sql {
    * @return the string
    */
   private String processDynamicElements(String sql, Object parameterObject) {
-    StringTokenizer parser = new StringTokenizer(sql, ELEMENT_TOKEN, true);
+    String[] tokens = sql.split("(?<=\\$)|(?=\\$)");
+    int tokenIndex = 0;
     StringBuilder newSql = new StringBuilder();
 
     String token = null;
     String lastToken = null;
-    while (parser.hasMoreTokens()) {
-      token = parser.nextToken();
+    while (tokenIndex < tokens.length) {
+      if (tokenIndex >= tokens.length) {
+        throw new NoSuchElementException();
+      }
+      token = tokens[tokenIndex++];
+      if (token.isEmpty()) {
+        continue;
+      }
 
       if (ELEMENT_TOKEN.equals(lastToken)) {
         if (ELEMENT_TOKEN.equals(token)) {
@@ -123,7 +130,7 @@ public class SimpleDynamicSql implements Sql {
             newSql.append(String.valueOf(value));
           }
 
-          token = parser.nextToken();
+          token = tokens[tokenIndex++];
           if (!ELEMENT_TOKEN.equals(token)) {
             throw new SqlMapException("Unterminated dynamic element in sql (" + sql + ").");
           }

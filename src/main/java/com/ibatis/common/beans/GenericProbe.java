@@ -17,7 +17,6 @@ package com.ibatis.common.beans;
 
 import java.util.List;
 import java.util.Map;
-import java.util.StringTokenizer;
 
 /**
  * StaticBeanProbe provides methods that allow simple, reflective access to JavaBeans style properties. Methods are
@@ -245,9 +244,11 @@ public class GenericProbe extends BaseProbe {
   private Class getClassPropertyTypeForGetter(Class type, String name) {
 
     if (name.indexOf('.') > -1) {
-      StringTokenizer parser = new StringTokenizer(name, ".");
-      while (parser.hasMoreTokens()) {
-        name = parser.nextToken();
+      for (String token : name.split("\\.+")) {
+        if (token.isEmpty()) {
+          continue;
+        }
+        name = token;
         if (Map.class.isAssignableFrom(type)) {
           type = Object.class;
           break;
@@ -274,9 +275,11 @@ public class GenericProbe extends BaseProbe {
   private Class getClassPropertyTypeForSetter(Class type, String name) {
 
     if (name.indexOf('.') > -1) {
-      StringTokenizer parser = new StringTokenizer(name, ".");
-      while (parser.hasMoreTokens()) {
-        name = parser.nextToken();
+      for (String token : name.split("\\.+")) {
+        if (token.isEmpty()) {
+          continue;
+        }
+        name = token;
         if (Map.class.isAssignableFrom(type)) {
           type = Object.class;
           break;

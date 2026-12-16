@@ -22,7 +22,6 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.StringTokenizer;
 
 import javax.xml.XMLConstants;
 import javax.xml.parsers.DocumentBuilder;
@@ -340,9 +339,10 @@ public class NodeletParser {
      *          the path
      */
     public Path(String path) {
-      StringTokenizer parser = new StringTokenizer(path, "/", false);
-      while (parser.hasMoreTokens()) {
-        nodeList.add(parser.nextToken());
+      for (String node : path.split("/+")) {
+        if (!node.isEmpty()) {
+          nodeList.add(node);
+        }
       }
     }
 

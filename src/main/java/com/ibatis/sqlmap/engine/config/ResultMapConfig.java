@@ -30,7 +30,6 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Iterator;
 import java.util.List;
-import java.util.StringTokenizer;
 
 /**
  * The Class ResultMapConfig.
@@ -95,9 +94,10 @@ public class ResultMapConfig {
     resultMap.setXmlName(xmlName);
     resultMap.setResource(errorContext.getResource());
     if (groupBy != null && !groupBy.isEmpty()) {
-      StringTokenizer parser = new StringTokenizer(groupBy, ", ", false);
-      while (parser.hasMoreTokens()) {
-        resultMap.addGroupByProperty(parser.nextToken());
+      for (String property : groupBy.split("[, ]+")) {
+        if (!property.isEmpty()) {
+          resultMap.addGroupByProperty(property);
+        }
       }
     }
     resultMap.setResultClass(resultClass);

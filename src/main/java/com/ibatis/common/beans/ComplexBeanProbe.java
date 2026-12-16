@@ -18,7 +18,7 @@ package com.ibatis.common.beans;
 import com.ibatis.sqlmap.engine.mapping.result.ResultObjectFactoryUtil;
 
 import java.util.Map;
-import java.util.StringTokenizer;
+import java.util.NoSuchElementException;
 
 /**
  * StaticBeanProbe provides methods that allow simple, reflective access to JavaBeans style properties. Methods are
@@ -92,9 +92,11 @@ public class ComplexBeanProbe extends BaseProbe {
         type = value.getClass();
       }
     } else if (name.indexOf('.') > -1) {
-      StringTokenizer parser = new StringTokenizer(name, ".");
-      while (parser.hasMoreTokens()) {
-        name = parser.nextToken();
+      for (String token : name.split("\\.+")) {
+        if (token.isEmpty()) {
+          continue;
+        }
+        name = token;
         type = ClassInfo.getInstance(type).getSetterType(name);
       }
     } else {
@@ -129,9 +131,11 @@ public class ComplexBeanProbe extends BaseProbe {
         type = value.getClass();
       }
     } else if (name.indexOf('.') > -1) {
-      StringTokenizer parser = new StringTokenizer(name, ".");
-      while (parser.hasMoreTokens()) {
-        name = parser.nextToken();
+      for (String token : name.split("\\.+")) {
+        if (token.isEmpty()) {
+          continue;
+        }
+        name = token;
         type = ClassInfo.getInstance(type).getGetterType(name);
       }
     } else {
@@ -154,9 +158,11 @@ public class ComplexBeanProbe extends BaseProbe {
   private Class getClassPropertyTypeForGetter(Class type, String name) {
 
     if (name.indexOf('.') > -1) {
-      StringTokenizer parser = new StringTokenizer(name, ".");
-      while (parser.hasMoreTokens()) {
-        name = parser.nextToken();
+      for (String token : name.split("\\.+")) {
+        if (token.isEmpty()) {
+          continue;
+        }
+        name = token;
         type = ClassInfo.getInstance(type).getGetterType(name);
       }
     } else {
@@ -179,9 +185,11 @@ public class ComplexBeanProbe extends BaseProbe {
   private Class getClassPropertyTypeForSetter(Class type, String name) {
 
     if (name.indexOf('.') > -1) {
-      StringTokenizer parser = new StringTokenizer(name, ".");
-      while (parser.hasMoreTokens()) {
-        name = parser.nextToken();
+      for (String token : name.split("\\.+")) {
+        if (token.isEmpty()) {
+          continue;
+        }
+        name = token;
         type = ClassInfo.getInstance(type).getSetterType(name);
       }
     } else {
@@ -206,10 +214,13 @@ public class ComplexBeanProbe extends BaseProbe {
     if (name.indexOf('.') <= -1) {
       return getProperty(object, name);
     }
-    StringTokenizer parser = new StringTokenizer(name, ".");
+    String[] properties = name.split("\\.+");
     Object value = object;
-    while (parser.hasMoreTokens()) {
-      value = getProperty(value, parser.nextToken());
+    for (String property : properties) {
+      if (property.isEmpty()) {
+        continue;
+      }
+      value = getProperty(value, property);
 
       if (value == null) {
         break;
@@ -232,10 +243,17 @@ public class ComplexBeanProbe extends BaseProbe {
   @Override
   public void setObject(Object object, String name, Object value) {
     if (name.indexOf('.') > -1) {
-      StringTokenizer parser = new StringTokenizer(name, ".");
-      String property = parser.nextToken();
+      String[] properties = name.split("\\.+");
+      int propertyIndex = 0;
+      while (propertyIndex < properties.length && properties[propertyIndex].isEmpty()) {
+        propertyIndex++;
+      }
+      if (propertyIndex == properties.length) {
+        throw new NoSuchElementException();
+      }
+      String property = properties[propertyIndex++];
       Object child = object;
-      while (parser.hasMoreTokens()) {
+      while (propertyIndex < properties.length) {
         Class type = getPropertyTypeForSetter(child, property);
         Object parent = child;
         child = getProperty(parent, property);
@@ -252,7 +270,7 @@ public class ComplexBeanProbe extends BaseProbe {
                 e);
           }
         }
-        property = parser.nextToken();
+        property = properties[propertyIndex++];
       }
       setProperty(child, property, value);
     } else {
@@ -276,10 +294,12 @@ public class ComplexBeanProbe extends BaseProbe {
     if (object instanceof Map) {
       hasProperty = true;// ((Map) object).containsKey(propertyName);
     } else if (propertyName.indexOf('.') > -1) {
-      StringTokenizer parser = new StringTokenizer(propertyName, ".");
       Class type = object.getClass();
-      while (parser.hasMoreTokens()) {
-        propertyName = parser.nextToken();
+      for (String token : propertyName.split("\\.+")) {
+        if (token.isEmpty()) {
+          continue;
+        }
+        propertyName = token;
         type = ClassInfo.getInstance(type).getGetterType(propertyName);
         hasProperty = ClassInfo.getInstance(type).hasWritableProperty(propertyName);
       }
@@ -305,10 +325,12 @@ public class ComplexBeanProbe extends BaseProbe {
     if (object instanceof Map) {
       hasProperty = true;// ((Map) object).containsKey(propertyName);
     } else if (propertyName.indexOf('.') > -1) {
-      StringTokenizer parser = new StringTokenizer(propertyName, ".");
       Class type = object.getClass();
-      while (parser.hasMoreTokens()) {
-        propertyName = parser.nextToken();
+      for (String token : propertyName.split("\\.+")) {
+        if (token.isEmpty()) {
+          continue;
+        }
+        propertyName = token;
         type = ClassInfo.getInstance(type).getGetterType(propertyName);
         hasProperty = ClassInfo.getInstance(type).hasReadableProperty(propertyName);
       }
