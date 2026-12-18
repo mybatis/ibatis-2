@@ -339,9 +339,9 @@
     from ACCOUNT
     <dynamic prepend="WHERE" open="(" close=")">
       <isNotPropertyAvailable property="id" prepend="AND" open="(" close=")" removeFirstPrepend="true">
-	      <isGreaterThan prepend="AND" property="id" compareValue="0">
-	         ACC_ID = #id#
-	      </isGreaterThan>
+        <isGreaterThan prepend="AND" property="id" compareValue="0">
+           ACC_ID = #id#
+        </isGreaterThan>
       </isNotPropertyAvailable>
       <isNotNull prepend="AND" property="ids" removeFirstPrepend="false">
         ACC_ID in
@@ -355,9 +355,9 @@
       </isNotEmpty>
       </isPropertyAvailable>
       <isPropertyAvailable property="lastName" prepend="AND" open="(" close=")" removeFirstPrepend="true">
-	      <isNotEmpty prepend="AND" property="lastName" removeFirstPrepend="false">
-	         ACC_LAST_NAME = #lastName#
-	      </isNotEmpty>
+        <isNotEmpty prepend="AND" property="lastName" removeFirstPrepend="false">
+           ACC_LAST_NAME = #lastName#
+        </isNotEmpty>
       </isPropertyAvailable>
       <isNotEmpty prepend="AND" property="emailAddress">
         <isEqual property="emailAddress" compareValue="clinton">
@@ -381,9 +381,9 @@
     from ACCOUNT
     <dynamic prepend="WHERE" open="(" close=")">
       <isNotPropertyAvailable property="id" prepend="AND" open="(" close=")" removeFirstPrepend="true">
-	      <isGreaterThan prepend="AND" property="id" compareValue="0">
-	         ACC_ID = #id#
-	      </isGreaterThan>
+        <isGreaterThan prepend="AND" property="id" compareValue="0">
+           ACC_ID = #id#
+        </isGreaterThan>
       </isNotPropertyAvailable>
       <isNotNull prepend="AND" property="ids" removeFirstPrepend="false">
         ACC_ID in
@@ -397,9 +397,9 @@
       </isNotEmpty>
       </isPropertyAvailable>
       <isPropertyAvailable property="lastName" prepend="AND" open="(" close=")" removeFirstPrepend="true">
-	      <isNotEmpty prepend="AND" property="lastName" removeFirstPrepend="false">
-	         ACC_LAST_NAME = #lastName#
-	      </isNotEmpty>
+        <isNotEmpty prepend="AND" property="lastName" removeFirstPrepend="false">
+           ACC_LAST_NAME = #lastName#
+        </isNotEmpty>
       </isPropertyAvailable>
       <isNotEmpty prepend="AND" property="emailAddress">
         <isEqual property="emailAddress" compareValue="clinton">
@@ -423,9 +423,9 @@
     from ACCOUNT
     <dynamic prepend="WHERE">
         <iterate property="ids" conjunction="OR">
-        	<isNotNull property="age">
-				ACC_ID = #ids[]#
-			</isNotNull>
+          <isNotNull property="age">
+        ACC_ID = #ids[]#
+      </isNotNull>
         </iterate>
     </dynamic>
   </select>
@@ -441,9 +441,9 @@
     from ACCOUNT
     <dynamic prepend="WHERE">
         <iterate property="ids" conjunction="OR">
-        	<isNotNull property="age">
-				ACC_ID = $ids[]$
-			</isNotNull>
+          <isNotNull property="age">
+        ACC_ID = $ids[]$
+      </isNotNull>
         </iterate>
     </dynamic>
   </select>
@@ -452,7 +452,7 @@ issue IBATIS-42 test
 include the following code in the same place where
 'ACC_ID = #ids[]#' exists in the dynamicQueryByExample2 statement
 <isNotNull property="age">
-	ACC_ID = #ids[]#
+  ACC_ID = #ids[]#
 </isNotNull>
 -->
 
