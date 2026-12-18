@@ -47,15 +47,15 @@
  </statement>
 
  <statement id="inserta">
-	insert into foo values ('a', 'a', 'a');
+  insert into foo values ('a', 'a', 'a');
  </statement>
 
  <statement id="insertb">
-	insert into foo values ('b', 'b', 'b');
+  insert into foo values ('b', 'b', 'b');
  </statement>
 
  <statement id="insertc">
-	insert into foo values ('c', 'c', 'c');
+  insert into foo values ('c', 'c', 'c');
  </statement>
 
 </sqlMap>

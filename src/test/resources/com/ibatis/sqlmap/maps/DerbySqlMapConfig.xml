@@ -25,8 +25,8 @@
   <properties resource="com/ibatis/sqlmap/maps/DerbySqlMapConfig.properties"/>
 
   <!-- settings
-	add these to test bug 976614
-	enhancementEnabled="false"
+  add these to test bug 976614
+  enhancementEnabled="false"
     lazyLoadingEnabled="false"
   -->
 
@@ -65,4 +65,3 @@
   <sqlMap resource="${SqlMapPath}/Account.xml"/>
 
 </sqlMapConfig>
-
